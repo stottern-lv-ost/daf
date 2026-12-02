@@ -1,0 +1,86 @@
+# DAF-App – Delayed Auditory Feedback
+
+Eine einfache App, die die eigene Stimme mit einstellbarer Verzögerung auf die Kopfhörer zurückgibt. Gebaut mit **Vite**, **TypeScript**, der **Web Audio API** (AudioWorklet) und einer kleinen **Node.js-API**.
+
+Die fachlichen Grundlagen samt geprüfter Quellen stehen in [RECHERCHE.md](./RECHERCHE.md).
+
+> ⚠️ Kein Medizinprodukt und kein Ersatz für logopädische Therapie. Bitte kabelgebundene Kopfhörer verwenden.
+
+## Schnellstart
+
+```bash
+npm install
+npm run dev        # http://127.0.0.1:5173
+```
+
+| Skript | Zweck |
+|---|---|
+| `npm run dev` | Dev-Server mit HMR und Sitzungs-API |
+| `npm run build` | Typecheck und Produktions-Build nach `dist/` |
+| `npm run preview` | Produktions-Build lokal ausliefern (inkl. Sitzungs-API) |
+| `npm test` | Unit- und API-Tests (Vitest) |
+| `npm run typecheck` | `tsc --noEmit` |
+
+Voraussetzung: Node.js ≥ 20.19 und ein aktueller Browser. `getUserMedia` braucht einen sicheren Kontext, `localhost` bzw. `127.0.0.1` zählt dazu.
+
+## Architektur
+
+```
+Mikrofon ──getUserMedia──▶ MediaStreamSource
+                               │
+                               ▼
+               AudioWorkletNode "daf-processor"   ◀── set-delay / reset (MessagePort)
+               └─ DelayLine (Ringpuffer, Crossfade) ──▶ level (dBFS)
+                               │
+                               ▼
+                    GainNode (max. 200 %) ──▶ Kopfhörer
+
+Browser-UI ──fetch──▶ /api/sessions ──▶ Vite-Plugin (Node.js) ──▶ data/sessions/*.json
+```
+
+### Verzeichnisstruktur
+
+```
+├── index.html                 Einstieg (Vite)
+├── vite.config.ts             Server-Konfiguration und Einbindung der Node.js-API
+├── RECHERCHE.md               Recherche und Quellenprüfung
+├── src/
+│   ├── main.ts                UI-Logik: Presets, Slider, Start/Stopp, Historie
+│   ├── config.ts              Grenzwerte und Presets (aus der Recherche abgeleitet)
+│   ├── core/                  plattformunabhängig, voll getestet
+│   │   ├── delay-line.ts      Ringpuffer-Verzögerung mit klickfreiem Überblenden
+│   │   └── latency.ts         Latenzkompensation, Impuls-Erkennung, RMS-Pegel
+│   ├── audio/
+│   │   ├── audio-engine.ts    Web-Audio-Graph, Mikrofon-Constraints, Latenz-Infos
+│   │   ├── daf-worklet.ts     AudioWorkletProcessor (Audio-Thread)
+│   │   ├── messages.ts        typisierte Nachrichten Haupt-Thread ↔ Worklet
+│   │   └── worklet-env.d.ts   Typen für den AudioWorkletGlobalScope
+│   ├── shared/
+│   │   └── session.ts         Sitzungsmodell und Validierung (Browser und Node)
+│   └── ui/
+│       ├── session-client.ts  fetch-Client für die API
+│       └── styles.css
+├── server/                    Node.js
+│   ├── api-plugin.ts          Vite-Plugin: GET/POST /api/sessions
+│   └── session-store.ts       JSON-Dateiablage (node:fs)
+├── test/                      Vitest
+└── data/sessions/             lokale Sitzungsdaten (gitignored)
+```
+
+### Designentscheidungen aus der Recherche
+
+| Erkenntnis (RECHERCHE.md) | Umsetzung |
+|---|---|
+| 50–75 ms wirken bei Stottern ohne Tempoverlust | Preset **Flüssigkeit = 60 ms** |
+| 150 ms senkt das Sprechtempo (Parkinson) | Preset **Tempo-Kontrolle = 150 ms** |
+| ~200 ms stört Flüssigsprechende maximal (Lee-Effekt) | Preset **Demo = 200 ms** |
+| Kinder werden erst bei 400–500 ms maximal gestört | Slider bis **500 ms** |
+| Wahrgenommene Verzögerung = App-Delay + Systemlatenz | Latenz anzeigen und optional abziehen |
+| Browser-Signalverarbeitung erhöht die Latenz | `echoCancellation`, `noiseSuppression`, `autoGainControl` = `false` |
+| Individuelle Einstellung ist entscheidend | freier Slider plus Sitzungsprotokoll |
+
+### Bekannte Grenzen und nächste Schritte
+
+- **Latenzschätzung:** `baseLatency + outputLatency (+ MediaTrackSettings.latency)` enthält nicht die gesamte Hardware-Eingangslatenz. Als nächster Schritt bietet sich eine **Loopback-Kalibrierung** an: Klick abspielen, über das Mikro aufnehmen, mit `detectImpulseLatencyMs()` aus `core/latency.ts` auswerten.
+- **Frequency-Altered Feedback** (½ Oktave), laut Antipova et al. 2008 in Kombination teils wirksamer, wäre als zweiter Worklet-Prozessor ergänzbar.
+- Die Sitzungs-API läuft nur mit `dev` oder `preview`. Für ein Deployment müsste `server/` in einen eigenständigen Node-Server (z. B. `node:http` und `dist/`) überführt werden.
