@@ -19,7 +19,11 @@ npm run dev        # http://127.0.0.1:5173
 | `npm run build` | Typecheck und Produktions-Build nach `dist/` |
 | `npm run preview` | Produktions-Build lokal ausliefern (inkl. Sitzungs-API) |
 | `npm test` | Unit- und API-Tests (Vitest) |
+| `npm run test:e2e` | E2E-Tests in Chromium und WebKit (Playwright) |
+| `npm run test:e2e:install` | Einmalig: Playwright-Browser installieren |
 | `npm run typecheck` | `tsc --noEmit` |
+
+Bei Pushes auf `main` und bei Pull Requests laufen Typecheck, Unit-Tests, Build und E2E-Tests über GitHub Actions (`.github/workflows/ci.yml`).
 
 Voraussetzung: Node.js ≥ 20.19 und ein aktueller Browser. `getUserMedia` braucht einen sicheren Kontext, `localhost` bzw. `127.0.0.1` zählt dazu.
 
@@ -55,17 +59,30 @@ Browser-UI ──fetch──▶ /api/sessions ──▶ Vite-Plugin (Node.js) �
 │   │   ├── daf-worklet.ts     AudioWorkletProcessor (Audio-Thread)
 │   │   ├── messages.ts        typisierte Nachrichten Haupt-Thread ↔ Worklet
 │   │   └── worklet-env.d.ts   Typen für den AudioWorkletGlobalScope
+│   ├── content/
+│   │   ├── explainer.ts       Texte des Erklär-Dialogs (Kurzfassung und 4 Abschnitte)
+│   │   └── sources.ts         Quellenverzeichnis mit DOI-/PMC-Links
 │   ├── shared/
 │   │   └── session.ts         Sitzungsmodell und Validierung (Browser und Node)
 │   └── ui/
+│       ├── explainer-dialog.ts  <dialog>-Rendering, Light-Dismiss-Fallback
+│       ├── first-visit.ts     Erstbesuch-Flag (localStorage, fehlertolerant)
 │       ├── session-client.ts  fetch-Client für die API
 │       └── styles.css
 ├── server/                    Node.js
 │   ├── api-plugin.ts          Vite-Plugin: GET/POST /api/sessions
 │   └── session-store.ts       JSON-Dateiablage (node:fs)
 ├── test/                      Vitest
+├── e2e/                       Playwright
 └── data/sessions/             lokale Sitzungsdaten (gitignored)
 ```
+
+### Erklär-Dialog „Was ist DAF?“
+
+Beim ersten Besuch öffnet sich automatisch ein Dialog, danach ist er jederzeit über den Button im Header erreichbar. Er besteht aus einer Kurzfassung für Laien und vier aufklappbaren Abschnitten (Wie wirkt das? · Welche Einstellung passt? · Was sagt die Forschung? · Grenzen & Sicherheit), jeweils mit Kurzbelegen und Quellenliste.
+
+- **Inhalte pflegen:** Texte stehen in `src/content/explainer.ts`, Quellen in `src/content/sources.ts`. Preset-Werte und die Lautstärkegrenze werden aus `config.ts` eingesetzt. Tests stellen sicher, dass jede Quelle einen Link hat, zitiert wird und die Preset-Werte stimmen.
+- **Erneut automatisch zeigen** (z. B. nach großen Inhaltsänderungen): die Version in `SEEN_KEY` (`src/ui/first-visit.ts`) erhöhen.
 
 ### Designentscheidungen aus der Recherche
 
