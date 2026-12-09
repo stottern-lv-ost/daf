@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { dafApi } from './server/api-plugin.ts';
@@ -14,5 +15,8 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+  },
+  test: {
+    include: ['test/**/*.test.ts'], // e2e/ läuft über Playwright
   },
 });
