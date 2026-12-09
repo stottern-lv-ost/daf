@@ -1,6 +1,9 @@
 import { AudioEngine } from './audio/audio-engine.ts';
 import { LIMITS, PRESETS, type Preset } from './config.ts';
 import { compensateDelay, type Compensation } from './core/latency.ts';
+import { EXPLAINER } from './content/explainer.ts';
+import { setupExplainerDialog } from './ui/explainer-dialog.ts';
+import { safeLocalStorage } from './ui/first-visit.ts';
 import { listSessions, saveSession, type StoredSession } from './ui/session-client.ts';
 
 function $<T extends HTMLElement>(id: string): T {
@@ -177,3 +180,10 @@ ui.toggle.addEventListener('click', () => void (engine.running ? stop() : start(
 renderPresets();
 render();
 void refreshHistory();
+
+setupExplainerDialog({
+  dialog: $<HTMLDialogElement>('explainer'),
+  openButton: $<HTMLButtonElement>('explainer-open'),
+  content: EXPLAINER,
+  store: safeLocalStorage(),
+});

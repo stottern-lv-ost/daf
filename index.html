@@ -11,7 +11,10 @@
   <body>
     <main>
       <header>
-        <h1>Delayed Auditory Feedback</h1>
+        <div class="title-row">
+          <h1>Delayed Auditory Feedback</h1>
+          <button type="button" id="explainer-open">Was ist DAF?</button>
+        </div>
         <p class="warning" role="note">
           Bitte <strong>kabelgebundene Kopfhörer</strong> verwenden. Lautsprecher erzeugen Rückkopplung,
           Bluetooth fügt viel Latenz hinzu. Diese App ist kein Medizinprodukt.
@@ -67,5 +70,19 @@
         <ul id="history" class="history"></ul>
       </section>
     </main>
+
+    <!-- Inhalt wird aus src/content/explainer.ts gerendert -->
+    <dialog id="explainer" closedby="any" aria-labelledby="explainer-title">
+      <form method="dialog" class="explainer-frame">
+        <header class="explainer-header">
+          <h1 id="explainer-title">Was ist Delayed Auditory Feedback?</h1>
+          <button value="close" class="icon-button" aria-label="Schließen">×</button>
+        </header>
+        <div class="explainer-body"></div>
+        <footer class="explainer-footer">
+          <button value="ok" class="primary" autofocus>Verstanden</button>
+        </footer>
+      </form>
+    </dialog>
   </body>
 </html>
