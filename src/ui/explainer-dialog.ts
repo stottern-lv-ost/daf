@@ -22,10 +22,14 @@ export function setupExplainerDialog({ dialog, openButton, content, store }: Opt
   body.replaceChildren(...renderContent(content));
 
   openButton.addEventListener('click', () => dialog.showModal());
-  dialog.addEventListener('close', () => markSeen(store));
   addLightDismissFallback(dialog);
 
-  if (shouldAutoOpen(store)) dialog.showModal();
+  if (shouldAutoOpen(store)) {
+    dialog.showModal();
+    // Beim Anzeigen merken, nicht erst beim Schließen: das close-Event feuert
+    // asynchron und ginge bei sofortigem Neuladen oder Verlassen verloren.
+    markSeen(store);
+  }
 }
 
 function renderContent(content: ExplainerContent): HTMLElement[] {
