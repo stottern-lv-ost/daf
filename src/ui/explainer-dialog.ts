@@ -1,0 +1,96 @@
+import { sectionSources, type ExplainerContent, type Section } from '../content/explainer.ts';
+import { SOURCES, formatCitation, sourceUrl } from '../content/sources.ts';
+import { markSeen, shouldAutoOpen, type KeyValueStore } from './first-visit.ts';
+
+interface Options {
+  dialog: HTMLDialogElement;
+  openButton: HTMLButtonElement;
+  content: ExplainerContent;
+  store: KeyValueStore | null;
+}
+
+/**
+ * Füllt den <dialog> aus dem Inhaltsmodul, verdrahtet Button, Light-Dismiss
+ * und das Erstbesuch-Flag. Fokus-Rückgabe und Esc übernimmt der Browser.
+ */
+export function setupExplainerDialog({ dialog, openButton, content, store }: Options): void {
+  const title = dialog.querySelector<HTMLHeadingElement>('#explainer-title');
+  const body = dialog.querySelector<HTMLElement>('.explainer-body');
+  if (!title || !body) throw new Error('Dialog-Markup unvollständig');
+
+  title.textContent = content.title;
+  body.replaceChildren(...renderContent(content));
+
+  openButton.addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('close', () => markSeen(store));
+  addLightDismissFallback(dialog);
+
+  if (shouldAutoOpen(store)) dialog.showModal();
+}
+
+function renderContent(content: ExplainerContent): HTMLElement[] {
+  const summary = el('div', { className: 'explainer-summary' });
+  summary.append(...content.summary.map((t) => el('p', { textContent: t })));
+  return [summary, ...content.sections.map(renderSection)];
+}
+
+function renderSection(section: Section): HTMLDetailsElement {
+  const details = el('details', { className: 'explainer-section' });
+  details.dataset.section = section.id;
+
+  const summary = el('summary');
+  summary.append(el('h2', { textContent: section.title }));
+  details.append(summary);
+
+  for (const p of section.paragraphs) {
+    const para = el('p', { textContent: p.text });
+    if (p.cites?.length) {
+      para.append(' ', el('span', { className: 'cite', textContent: `(${formatCitation(p.cites)})` }));
+    }
+    details.append(para);
+  }
+
+  const ids = sectionSources(section);
+  if (ids.length) {
+    const headingId = `sources-${section.id}`;
+    details.append(el('h3', { id: headingId, className: 'sources-title', textContent: 'Quellen' }));
+    const list = el('ul', { className: 'sources' });
+    list.setAttribute('aria-labelledby', headingId);
+    for (const id of ids) {
+      const s = SOURCES[id];
+      const li = el('li');
+      const link = el('a', { href: sourceUrl(s), textContent: s.title, target: '_blank', rel: 'noopener' });
+      li.append(`${s.authors} (${s.year}). `, link, `. ${s.container}.`);
+      list.append(li);
+    }
+    details.append(list);
+  }
+  return details;
+}
+
+/**
+ * Safari unterstützt `closedby` noch nicht. Fallback nach modern-web-guidance:
+ * Zeigerposition prüfen und Drücken *und* Loslassen außerhalb verlangen,
+ * damit eine Textauswahl, die auf dem Hintergrund endet, nicht schließt.
+ */
+function addLightDismissFallback(dialog: HTMLDialogElement): void {
+  if ('closedBy' in HTMLDialogElement.prototype) return;
+  const outside = (e: PointerEvent) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', (e) => {
+    pressedOutside = outside(e);
+  });
+  dialog.addEventListener('pointerup', (e) => {
+    if (pressedOutside && outside(e)) dialog.close();
+  });
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Partial<HTMLElementTagNameMap[K]> = {},
+): HTMLElementTagNameMap[K] {
+  return Object.assign(document.createElement(tag), props);
+}
