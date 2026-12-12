@@ -148,11 +148,14 @@
             </span>
           </button>
 
-          <div class="mb-6 grid grid-cols-12 items-center gap-x-3 gap-y-1">
-            <label for="level" class="col-span-12 font-semibold sm:col-span-3">Eingangspegel</label>
-            <meter id="level" min="-60" max="0" low="-30" high="-6" optimum="-20" value="-60" data-zone="quiet" class="level-meter col-span-9 sm:col-span-7"></meter>
-            <!-- bewusst kein <output>: das wäre eine Live-Region und würde ~20-mal pro Sekunde vorgelesen -->
-            <span id="level-out" class="col-span-3 text-right text-sm tabular-nums sm:col-span-2">stumm</span>
+          <!-- Wert über dem Balken: wechselnde Textlängen verschieben so nichts, und der Balken behält die volle Breite -->
+          <div class="mb-6">
+            <div class="mb-2 flex items-baseline justify-between gap-3">
+              <label for="level" class="font-semibold">Eingangspegel</label>
+              <!-- bewusst kein <output>: das wäre eine Live-Region und würde ~20-mal pro Sekunde vorgelesen -->
+              <span id="level-out" class="text-sm whitespace-nowrap tabular-nums">stumm</span>
+            </div>
+            <meter id="level" min="-60" max="0" low="-30" high="-6" optimum="-20" value="-60" data-zone="quiet" class="level-meter"></meter>
           </div>
 
           <dl class="grid gap-4 sm:grid-cols-2">
