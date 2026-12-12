@@ -1,6 +1,27 @@
 @import 'tailwindcss';
 
 /*
+ * Dunkelmodus: <meta name="color-scheme"> ist die Quelle der Wahrheit (src/ui/theme.ts).
+ * „dark“ erzwingt dunkel, „light“ erzwingt hell, „light dark“ folgt dem System.
+ */
+@custom-variant dark {
+  &:where(
+    :root:has(> head > meta[name='color-scheme'][content='dark']),
+    :root:has(> head > meta[name='color-scheme'][content='dark']) *
+  ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])),
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+/*
  * Design-Tokens nach DESIGN.md. Eigene Werte gibt es nur für Farben und Schriften;
  * alles andere nutzt die Tailwind-Standardskala.
  * Fett markierte Werte in DESIGN.md stammen direkt aus der Vorlage.
@@ -49,6 +70,18 @@
 }
 
 @layer base {
+  /* Native UI (Scrollbalken, Formularelemente) folgt derselben Regel wie die dark-Variante */
+  :root {
+    color-scheme: light dark;
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name='color-scheme'][content='light']) {
+      color-scheme: light;
+    }
+  }
+
   body {
     /* Ersatzschrift auf die x-Höhe von Open Sans skalieren, bis die Webfont geladen ist */
     font-size-adjust: from-font;
@@ -58,4 +91,5 @@
   :focus-visible {
     @apply outline-3 outline-offset-3 outline-brand-700 dark:outline-leaf-400;
   }
+
 }

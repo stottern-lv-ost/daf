@@ -12,6 +12,7 @@ import { button, text } from './ui/classes.ts';
 import { setupExplainerDialog } from './ui/explainer-dialog.ts';
 import { safeLocalStorage } from './ui/first-visit.ts';
 import { listSessions, saveSession, type StoredSession } from './ui/session-client.ts';
+import { setupThemeSwitch } from './ui/theme.ts';
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -183,6 +184,8 @@ ui.gain.addEventListener('input', () => {
   render();
 });
 ui.compensate.addEventListener('change', applyDelay);
+setupThemeSwitch({ fieldset: $<HTMLFieldSetElement>('theme-switch'), store: safeLocalStorage() });
+
 ui.toggle.addEventListener('click', () => void (engine.running ? stop() : start()));
 
 renderPresets();

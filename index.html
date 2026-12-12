@@ -1,9 +1,16 @@
 <!doctype html>
-<html lang="de" class="scheme-light-dark accent-brand-700 dark:accent-brand-300">
+<html lang="de" class="accent-brand-700 dark:accent-brand-300">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Gespeichertes Farbschema vor dem ersten Rendern setzen (Schlüssel wie THEME_KEY in src/ui/theme.ts) -->
+    <script>
+      try {
+        const t = localStorage.getItem('daf:color-scheme');
+        if (t === 'light' || t === 'dark') document.querySelector('meta[name="color-scheme"]').content = t;
+      } catch {}
+    </script>
     <meta name="theme-color" content="#085394" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0c1a27" media="(prefers-color-scheme: dark)" />
     <title>DAF – Delayed Auditory Feedback</title>
@@ -11,6 +18,28 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body class="flex min-h-dvh flex-col bg-sand-50 font-sans text-base/relaxed text-ink-900 dark:bg-night-950 dark:text-ink-50">
+    <!-- Icons: Lucide (ISC-Lizenz), per <use href="#i-…"> eingebunden -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8m-4-4v4" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+      </symbol>
+      <symbol id="i-square" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+    </svg>
+
     <header class="sticky top-0 z-10 border-b border-sand-200 bg-sand-50/90 backdrop-blur-sm dark:border-night-700 dark:bg-night-950/90">
       <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
         <div class="flex items-center gap-3">
@@ -20,6 +49,25 @@
             <small class="text-sm text-ink-600 dark:text-ink-300">Sprechen mit verzögertem Hören</small>
           </span>
         </div>
+        <div class="flex flex-wrap items-center gap-3">
+        <fieldset id="theme-switch" class="flex items-center gap-0.5 rounded-sm border border-sand-200 p-1 dark:border-night-700">
+          <legend class="float-left ps-1.5 pe-2.5 text-sm text-ink-600 max-sm:sr-only dark:text-ink-300">Farbschema</legend>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="Hell">
+            <input class="sr-only" type="radio" name="theme" value="light" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-sun" /></svg>
+            <span class="sr-only">Hell</span>
+          </label>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="Dunkel">
+            <input class="sr-only" type="radio" name="theme" value="dark" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-moon" /></svg>
+            <span class="sr-only">Dunkel</span>
+          </label>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="System">
+            <input class="sr-only" type="radio" name="theme" value="system" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-monitor" /></svg>
+            <span class="sr-only">System</span>
+          </label>
+        </fieldset>
         <button
           type="button"
           id="explainer-open"
@@ -27,6 +75,7 @@
         >
           Was ist DAF?
         </button>
+        </div>
       </div>
     </header>
 
