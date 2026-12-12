@@ -1,7 +1,14 @@
+// Schriften lokal statt über Google Fonts (DESIGN.md, Abschnitt 4)
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-600.css';
+import '@fontsource/open-sans/latin-700.css';
+import '@fontsource/pt-sans/latin-400.css';
+import '@fontsource/pt-sans/latin-700.css';
 import { AudioEngine } from './audio/audio-engine.ts';
 import { LIMITS, PRESETS, type Preset } from './config.ts';
 import { compensateDelay, type Compensation } from './core/latency.ts';
 import { EXPLAINER } from './content/explainer.ts';
+import { button, text } from './ui/classes.ts';
 import { setupExplainerDialog } from './ui/explainer-dialog.ts';
 import { safeLocalStorage } from './ui/first-visit.ts';
 import { listSessions, saveSession, type StoredSession } from './ui/session-client.ts';
@@ -81,10 +88,11 @@ function applyDelay(): void {
 
 function renderPresets(): void {
   const note = document.createElement('p');
-  note.className = 'preset-note';
+  note.className = `mt-3 text-sm ${text.muted}`;
   for (const p of PRESETS) {
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.className = `${button.secondary} ${button.pressed}`;
     btn.dataset.preset = p.id;
     btn.textContent = `${p.label} (${p.delayMs} ms)`;
     btn.addEventListener('click', () => {
