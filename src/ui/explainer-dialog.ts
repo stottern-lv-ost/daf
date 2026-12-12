@@ -43,8 +43,10 @@ function renderSection(section: Section): HTMLDetailsElement {
   const details = el('details', { className: cls.section });
   details.dataset.section = section.id;
 
+  // Keine Überschrift im <summary>: JAWS und TalkBack geben summary als Button aus
+  // und verwerfen darin enthaltene Überschriften.
   const summary = el('summary', { className: cls.sectionSummary });
-  summary.append(el('h2', { className: cls.sectionTitle, textContent: section.title }));
+  summary.append(icon('chevron-down', cls.chevron), el('span', { textContent: section.title }));
   details.append(summary);
 
   for (const p of section.paragraphs) {
@@ -58,7 +60,7 @@ function renderSection(section: Section): HTMLDetailsElement {
   const ids = sectionSources(section);
   if (ids.length) {
     const headingId = `sources-${section.id}`;
-    details.append(el('h3', { id: headingId, className: cls.sourcesTitle, textContent: 'Quellen' }));
+    details.append(el('p', { id: headingId, className: cls.sourcesTitle, textContent: 'Quellen' }));
     const list = el('ul', { className: cls.sources });
     list.setAttribute('aria-labelledby', headingId);
     for (const id of ids) {
@@ -91,6 +93,18 @@ function addLightDismissFallback(dialog: HTMLDialogElement): void {
   dialog.addEventListener('pointerup', (e) => {
     if (pressedOutside && outside(e)) dialog.close();
   });
+}
+
+/** Verweist auf ein Symbol aus dem Icon-Sprite in index.html. */
+function icon(name: string, className: string): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(NS, 'use');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
+  return svg;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(

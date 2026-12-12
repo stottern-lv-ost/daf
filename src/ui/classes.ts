@@ -20,10 +20,12 @@ export const text = {
 export const explainer = {
   summary: 'space-y-3 text-lg',
   section:
-    'rounded-sm border border-sand-200 bg-sand-50 dark:border-night-700 dark:bg-night-900 open:pb-2',
+    'group rounded-sm border border-sand-200 bg-sand-50 dark:border-night-700 dark:bg-night-900 open:pb-2',
+  /* list-none und der webkit-Marker entfernen das Browser-Dreieck (Safari braucht beides) */
   sectionSummary:
-    'cursor-pointer px-4 py-3 marker:text-brand-700 hover:bg-sand-100 dark:marker:text-brand-300 dark:hover:bg-night-800',
-  sectionTitle: 'inline font-heading text-lg font-bold text-brand-700 dark:text-brand-300',
+    'flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-heading text-lg font-bold text-brand-700 hover:bg-sand-100 [&::-webkit-details-marker]:hidden dark:text-brand-300 dark:hover:bg-night-800',
+  /* Ein Pfeil für beide Zustände: zu nach rechts gedreht, offen nach unten */
+  chevron: 'size-4 shrink-0 -rotate-90 group-open:rotate-0 motion-safe:transition-transform',
   paragraph: 'px-4 pb-3',
   cite: `whitespace-nowrap text-sm ${text.muted}`,
   sourcesTitle: `px-4 pt-1 pb-1 text-sm font-bold ${text.muted}`,
