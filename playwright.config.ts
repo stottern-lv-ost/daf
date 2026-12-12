@@ -15,11 +15,21 @@ export default defineConfig({
   },
   projects: [
     // Chromium unterstützt closedby nativ, WebKit (≈ Safari) nutzt den Fallback.
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // Simuliertes Mikrofon (Sinuston) für die Audio-Tests, ohne Berechtigungsdialog
+        permissions: ['microphone'],
+        launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    // --bypass-lock: Vite erlaubt sonst nur einen Dev-Prozess pro Projekt, und die
+    // Tests sollen auch laufen, während „npm run dev“ offen ist (eigener Port).
+    command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !isCI,
   },

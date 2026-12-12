@@ -46,3 +46,26 @@ export function rmsDbfs(samples: Float32Array): number {
   for (const s of samples) sum += s * s;
   return 20 * Math.log10(Math.sqrt(sum / samples.length) || 1e-10);
 }
+
+/**
+ * Sammelt Samples über mehrere Audio-Blöcke und liefert den RMS-Pegel des
+ * gesamten Intervalls. So entgehen der Anzeige auch kurze Laute zwischen zwei Meldungen.
+ */
+export class RmsAccumulator {
+  #sum = 0;
+  #count = 0;
+
+  add(samples: Float32Array): void {
+    for (const s of samples) this.#sum += s * s;
+    this.#count += samples.length;
+  }
+
+  /** Pegel seit dem letzten Aufruf in dBFS; setzt den Zähler zurück. */
+  take(): number {
+    if (this.#count === 0) return -Infinity;
+    const db = 20 * Math.log10(Math.sqrt(this.#sum / this.#count) || 1e-10);
+    this.#sum = 0;
+    this.#count = 0;
+    return db;
+  }
+}

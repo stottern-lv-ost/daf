@@ -97,10 +97,23 @@ test.describe('Inhalt', () => {
   test('zeigt alle Abschnitte eingeklappt', async ({ page }) => {
     const dialog = dialogOf(page);
     for (const section of EXPLAINER.sections) {
-      const heading = dialog.getByRole('heading', { level: 2, name: section.title });
-      await expect(heading).toBeVisible();
-      await expect(dialog.locator(`details[data-section="${section.id}"]`)).not.toHaveAttribute('open');
+      const details = dialog.locator(`details[data-section="${section.id}"]`);
+      await expect(details.locator('summary')).toHaveText(section.title);
+      await expect(details).not.toHaveAttribute('open');
     }
+  });
+
+  // JAWS und TalkBack verwerfen Überschriften innerhalb von <summary>
+  test('enthält keine Überschriften im summary', async ({ page }) => {
+    await expect(dialogOf(page).locator('summary :is(h1, h2, h3, h4, h5, h6)')).toHaveCount(0);
+  });
+
+  test('Pfeil dreht sich beim Aufklappen', async ({ page }) => {
+    const details = dialogOf(page).locator('details[data-section="mechanism"]');
+    const chevron = details.locator('summary svg');
+    await expect(chevron).toHaveCSS('rotate', '-90deg');
+    await details.locator('summary').click();
+    await expect(chevron).toHaveCSS('rotate', '0deg');
   });
 
   test('jeder Abschnitt mit Quellen verlinkt diese', async ({ page }) => {
@@ -117,7 +130,8 @@ test.describe('Inhalt', () => {
         continue;
       }
       const links = list.getByRole('link');
-      expect(await links.count()).toBeGreaterThan(0);
+      // Aufklappen ist animiert: erst warten, bis der Inhalt sichtbar ist
+      await expect(links.first()).toBeVisible();
       for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) {
         expect(href).toMatch(/^https:\/\//);
       }

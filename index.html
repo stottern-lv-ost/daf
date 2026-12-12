@@ -1,86 +1,223 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" class="accent-brand-700 dark:accent-brand-300">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Gespeichertes Farbschema vor dem ersten Rendern setzen (Schlüssel wie THEME_KEY in src/ui/theme.ts) -->
+    <script>
+      try {
+        const t = localStorage.getItem('daf:color-scheme');
+        if (t === 'light' || t === 'dark') document.querySelector('meta[name="color-scheme"]').content = t;
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#085394" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1a27" media="(prefers-color-scheme: dark)" />
     <title>DAF – Delayed Auditory Feedback</title>
     <link rel="stylesheet" href="/src/ui/styles.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
-  <body>
-    <main>
-      <header>
-        <div class="title-row">
-          <h1>Delayed Auditory Feedback</h1>
-          <button type="button" id="explainer-open">Was ist DAF?</button>
+  <body class="flex min-h-dvh flex-col bg-sand-50 font-sans text-base/relaxed text-ink-900 dark:bg-night-950 dark:text-ink-50">
+    <!-- Icons: Lucide (ISC-Lizenz), per <use href="#i-…"> eingebunden -->
+    <svg class="hidden" aria-hidden="true">
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+      </symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8m-4-4v4" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+      </symbol>
+      <symbol id="i-square" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+    </svg>
+
+    <header class="sticky top-0 z-10 border-b border-sand-200 bg-sand-50/90 backdrop-blur-sm dark:border-night-700 dark:bg-night-950/90">
+      <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="h-10 w-2.5 shrink-0 rounded-sm bg-leaf-400" aria-hidden="true"></span>
+          <span class="grid leading-tight">
+            <strong class="font-heading text-lg text-brand-700 dark:text-brand-300">DAF-App</strong>
+            <small class="text-sm text-ink-600 dark:text-ink-300">Sprechen mit verzögertem Hören</small>
+          </span>
         </div>
-        <p class="warning" role="note">
-          Bitte <strong>kabelgebundene Kopfhörer</strong> verwenden. Lautsprecher erzeugen Rückkopplung,
-          Bluetooth fügt viel Latenz hinzu. Diese App ist kein Medizinprodukt.
-        </p>
-      </header>
-
-      <section aria-labelledby="presets-title">
-        <h2 id="presets-title">Presets</h2>
-        <div id="presets" class="presets"></div>
-      </section>
-
-      <section aria-labelledby="settings-title">
-        <h2 id="settings-title">Einstellungen</h2>
-
-        <div class="field">
-          <label for="delay">Verzögerung</label>
-          <input type="range" id="delay" min="0" max="500" step="5" value="60" />
-          <output id="delay-out" for="delay">60 ms</output>
+        <div class="flex flex-wrap items-center gap-3">
+        <fieldset id="theme-switch" class="flex items-center gap-0.5 rounded-sm border border-sand-200 p-1 dark:border-night-700">
+          <legend class="float-left ps-1.5 pe-2.5 text-sm text-ink-600 max-sm:sr-only dark:text-ink-300">Farbschema</legend>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="Hell">
+            <input class="sr-only" type="radio" name="theme" value="light" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-sun" /></svg>
+            <span class="sr-only">Hell</span>
+          </label>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="Dunkel">
+            <input class="sr-only" type="radio" name="theme" value="dark" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-moon" /></svg>
+            <span class="sr-only">Dunkel</span>
+          </label>
+          <label class="grid size-8 cursor-pointer place-items-center rounded-xs text-ink-600 hover:text-brand-700 has-checked:bg-brand-700 has-checked:text-sand-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700 dark:text-ink-300 dark:hover:text-brand-300 dark:has-checked:bg-brand-300 dark:has-checked:text-night-950 dark:has-focus-visible:outline-leaf-400" title="System">
+            <input class="sr-only" type="radio" name="theme" value="system" />
+            <svg class="size-4 shrink-0" aria-hidden="true"><use href="#i-monitor" /></svg>
+            <span class="sr-only">System</span>
+          </label>
+        </fieldset>
+        <button
+          type="button"
+          id="explainer-open"
+          class="inline-flex min-h-11 cursor-pointer items-center rounded-sm border-2 border-brand-700 px-4 py-2 font-bold text-brand-700 hover:bg-brand-700 hover:text-sand-50 motion-safe:transition-colors dark:border-brand-300 dark:text-brand-300 dark:hover:bg-brand-300 dark:hover:text-night-950"
+        >
+          Was ist DAF?
+        </button>
         </div>
+      </div>
+    </header>
 
-        <div class="field">
-          <label for="gain">Lautstärke</label>
-          <input type="range" id="gain" min="0" max="2" step="0.05" value="1" />
-          <output id="gain-out" for="gain">100 %</output>
+    <main class="flex-1">
+      <div class="bg-radial-[at_85%_20%] from-leaf-400/20 to-transparent to-70%">
+        <div class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
+          <h1 class="mb-4 font-heading text-4xl font-bold text-balance text-brand-700 sm:text-5xl dark:text-brand-300">
+            Delayed Auditory Feedback
+          </h1>
+          <p class="mb-8 max-w-prose text-lg text-pretty text-ink-600 dark:text-ink-300">
+            Hör deine eigene Stimme mit einstellbarer Verzögerung über Kopfhörer.
+          </p>
+          <p class="border-l-4 border-leaf-400 bg-white px-4 py-3 dark:bg-night-800" role="note">
+            Bitte <strong>kabelgebundene Kopfhörer</strong> verwenden. Lautsprecher erzeugen Rückkopplung,
+            Bluetooth fügt viel Latenz hinzu.
+          </p>
         </div>
+      </div>
 
-        <label class="check">
-          <input type="checkbox" id="compensate" checked />
-          Systemlatenz einrechnen
-        </label>
-      </section>
+      <div class="mx-auto grid max-w-3xl gap-6 px-4 pb-16">
+        <section
+          aria-labelledby="presets-title"
+          class="rounded-sm border border-t-5 border-sand-200 border-t-leaf-400 bg-white p-6 dark:border-night-700 dark:border-t-leaf-400 dark:bg-night-800"
+        >
+          <h2 id="presets-title" class="mb-4 font-heading text-2xl font-bold text-brand-700 dark:text-brand-300">Presets</h2>
+          <div id="presets" class="flex flex-wrap gap-2"></div>
+        </section>
 
-      <section aria-labelledby="status-title">
-        <h2 id="status-title">Status</h2>
-        <button type="button" id="toggle" class="primary">Start</button>
+        <section
+          aria-labelledby="settings-title"
+          class="rounded-sm border border-t-5 border-sand-200 border-t-leaf-400 bg-white p-6 dark:border-night-700 dark:border-t-leaf-400 dark:bg-night-800"
+        >
+          <h2 id="settings-title" class="mb-4 font-heading text-2xl font-bold text-brand-700 dark:text-brand-300">Einstellungen</h2>
 
-        <div class="field">
-          <label for="level">Eingangspegel</label>
-          <meter id="level" min="-60" max="0" low="-30" high="-6" optimum="-20" value="-60"></meter>
-        </div>
+          <div class="mb-4 grid grid-cols-12 items-center gap-x-3 gap-y-1">
+            <label for="delay" class="col-span-12 font-semibold sm:col-span-3">Verzögerung</label>
+            <input type="range" id="delay" min="0" max="500" step="5" value="60" class="col-span-9 w-full sm:col-span-7" />
+            <output id="delay-out" for="delay" class="col-span-3 text-right tabular-nums sm:col-span-2">60 ms</output>
+          </div>
 
-        <dl class="stats">
-          <dt>Systemlatenz (geschätzt)</dt>
-          <dd id="latency">–</dd>
-          <dt>Wahrgenommene Verzögerung</dt>
-          <dd id="effective">–</dd>
-        </dl>
-        <p id="message" role="status" aria-live="polite"></p>
-      </section>
+          <div class="mb-4 grid grid-cols-12 items-center gap-x-3 gap-y-1">
+            <label for="gain" class="col-span-12 font-semibold sm:col-span-3">Lautstärke</label>
+            <input type="range" id="gain" min="0" max="2" step="0.05" value="1" class="col-span-9 w-full sm:col-span-7" />
+            <output id="gain-out" for="gain" class="col-span-3 text-right tabular-nums sm:col-span-2">100 %</output>
+          </div>
 
-      <section aria-labelledby="history-title">
-        <h2 id="history-title">Letzte Sitzungen</h2>
-        <ul id="history" class="history"></ul>
-      </section>
+          <label class="inline-flex cursor-pointer items-center gap-3">
+            <input type="checkbox" id="compensate" checked class="size-5" />
+            Systemlatenz einrechnen
+          </label>
+        </section>
+
+        <section
+          aria-labelledby="status-title"
+          class="rounded-sm border border-t-5 border-sand-200 border-t-leaf-400 bg-white p-6 dark:border-night-700 dark:border-t-leaf-400 dark:bg-night-800"
+        >
+          <h2 id="status-title" class="mb-4 font-heading text-2xl font-bold text-brand-700 dark:text-brand-300">Status</h2>
+          <!-- data-running setzt main.ts: Stopp-Zustand blau mit Live-Punkt -->
+          <button
+            type="button"
+            id="toggle"
+            class="group mb-6 inline-flex min-h-12 min-w-36 cursor-pointer items-center justify-center gap-2.5 rounded-sm border-2 border-transparent bg-leaf-400 px-5 py-3 font-bold text-brand-900 hover:bg-leaf-500 disabled:cursor-wait disabled:opacity-70 motion-safe:transition-colors data-running:bg-brand-700 data-running:text-sand-50 data-running:hover:bg-brand-800 dark:data-running:bg-brand-300 dark:data-running:text-night-950 dark:data-running:hover:bg-brand-200"
+          >
+            <svg class="size-4 shrink-0 group-data-running:hidden" aria-hidden="true"><use href="#i-play" /></svg>
+            <svg class="hidden size-4 shrink-0 group-data-running:block" aria-hidden="true"><use href="#i-square" /></svg>
+            <span id="toggle-label">Start</span>
+            <span class="relative hidden size-2.5 group-data-running:flex" aria-hidden="true">
+              <span class="absolute inline-flex size-full rounded-full bg-leaf-400 opacity-75 motion-safe:animate-ping dark:bg-leaf-700"></span>
+              <span class="relative inline-flex size-2.5 rounded-full bg-leaf-400 dark:bg-leaf-700"></span>
+            </span>
+          </button>
+
+          <!-- Wert über dem Balken: wechselnde Textlängen verschieben so nichts, und der Balken behält die volle Breite -->
+          <div class="mb-6">
+            <div class="mb-2 flex items-baseline justify-between gap-3">
+              <label for="level" class="font-semibold">Eingangspegel</label>
+              <!-- bewusst kein <output>: das wäre eine Live-Region und würde ~20-mal pro Sekunde vorgelesen -->
+              <span id="level-out" class="text-sm whitespace-nowrap tabular-nums">stumm</span>
+            </div>
+            <meter id="level" min="-60" max="0" low="-30" high="-6" optimum="-20" value="-60" data-zone="quiet" class="level-meter"></meter>
+          </div>
+
+          <dl class="grid gap-4 sm:grid-cols-2">
+            <div class="rounded-sm bg-sand-100 p-4 dark:bg-night-900">
+              <dt class="text-sm text-ink-600 dark:text-ink-300">Systemlatenz (geschätzt)</dt>
+              <dd id="latency" class="font-heading text-2xl font-bold text-brand-700 tabular-nums dark:text-brand-300">–</dd>
+            </div>
+            <div class="rounded-sm bg-sand-100 p-4 dark:bg-night-900">
+              <dt class="text-sm text-ink-600 dark:text-ink-300">Wahrgenommene Verzögerung</dt>
+              <dd id="effective" class="font-heading text-2xl font-bold text-brand-700 tabular-nums dark:text-brand-300">–</dd>
+            </div>
+          </dl>
+          <p id="message" role="status" aria-live="polite" class="mt-4 empty:hidden"></p>
+        </section>
+
+        <section
+          aria-labelledby="history-title"
+          class="rounded-sm border border-t-5 border-sand-200 border-t-leaf-400 bg-white p-6 dark:border-night-700 dark:border-t-leaf-400 dark:bg-night-800"
+        >
+          <h2 id="history-title" class="mb-4 font-heading text-2xl font-bold text-brand-700 dark:text-brand-300">Letzte Sitzungen</h2>
+          <ul id="history" class="divide-y divide-sand-200 text-ink-600 tabular-nums *:py-2 dark:divide-night-700 dark:text-ink-300"></ul>
+        </section>
+      </div>
     </main>
 
+    <footer class="bg-brand-900 py-8 text-sm text-ink-50">
+      <div class="mx-auto max-w-3xl px-4">
+        <p>Kein Medizinprodukt und kein Ersatz für logopädische Therapie.</p>
+      </div>
+    </footer>
+
     <!-- Inhalt wird aus src/content/explainer.ts gerendert -->
-    <dialog id="explainer" closedby="any" aria-labelledby="explainer-title">
-      <form method="dialog" class="explainer-frame">
-        <header class="explainer-header">
-          <h1 id="explainer-title">Was ist Delayed Auditory Feedback?</h1>
-          <button value="close" class="icon-button" aria-label="Schließen">×</button>
+    <dialog
+      id="explainer"
+      closedby="any"
+      aria-labelledby="explainer-title"
+      class="m-auto w-[calc(100%-2rem)] max-w-2xl overscroll-contain rounded-sm border-t-5 border-leaf-400 bg-white text-ink-900 shadow-xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-brand-950/60 dark:bg-night-800 dark:text-ink-50"
+    >
+      <!-- Kopf und Fuß bleiben stehen, nur der Inhalt scrollt. So scrollt autofocus
+           auf „Verstanden“ den Text nicht ans Ende. -->
+      <form method="dialog" class="flex max-h-[min(85dvh,100dvh-2rem)] flex-col">
+        <header class="flex items-center justify-between gap-4 border-b border-sand-200 px-6 py-4 dark:border-night-700">
+          <h1 id="explainer-title" class="font-heading text-xl font-bold text-balance text-brand-700 dark:text-brand-300">
+            Was ist Delayed Auditory Feedback?
+          </h1>
+          <button
+            value="close"
+            aria-label="Schließen"
+            class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm text-3xl leading-none text-ink-600 hover:bg-sand-100 hover:text-brand-700 dark:text-ink-300 dark:hover:bg-night-900 dark:hover:text-brand-300"
+          >
+            ×
+          </button>
         </header>
-        <div class="explainer-body"></div>
-        <footer class="explainer-footer">
-          <button value="ok" class="primary" autofocus>Verstanden</button>
+        <div class="explainer-body min-h-0 flex-1 space-y-4 overflow-auto overscroll-contain px-6 py-5"></div>
+        <footer class="flex justify-end border-t border-sand-200 px-6 py-4 dark:border-night-700">
+          <button
+            value="ok"
+            autofocus
+            class="inline-flex min-h-12 min-w-32 cursor-pointer items-center justify-center rounded-sm border-2 border-transparent bg-leaf-400 px-5 py-3 font-bold text-brand-900 hover:bg-leaf-500 motion-safe:transition-colors"
+          >
+            Verstanden
+          </button>
         </footer>
       </form>
     </dialog>

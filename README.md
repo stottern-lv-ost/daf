@@ -1,8 +1,8 @@
 # DAF-App – Delayed Auditory Feedback
 
-Eine einfache App, die die eigene Stimme mit einstellbarer Verzögerung auf die Kopfhörer zurückgibt. Gebaut mit **Vite**, **TypeScript**, der **Web Audio API** (AudioWorklet) und einer kleinen **Node.js-API**.
+Eine einfache App, die die eigene Stimme mit einstellbarer Verzögerung auf die Kopfhörer zurückgibt. Gebaut mit **Vite**, **TypeScript**, **Tailwind CSS v4**, der **Web Audio API** (AudioWorklet) und einer kleinen **Node.js-API**.
 
-Die fachlichen Grundlagen samt geprüfter Quellen stehen in [RECHERCHE.md](./RECHERCHE.md).
+Die fachlichen Grundlagen samt geprüfter Quellen stehen in [RECHERCHE.md](./RECHERCHE.md), Farben, Schriften und Komponenten in [DESIGN.md](./DESIGN.md).
 
 > ⚠️ Kein Medizinprodukt und kein Ersatz für logopädische Therapie. Bitte kabelgebundene Kopfhörer verwenden.
 
@@ -48,6 +48,7 @@ Browser-UI ──fetch──▶ /api/sessions ──▶ Vite-Plugin (Node.js) �
 ├── index.html                 Einstieg (Vite)
 ├── vite.config.ts             Server-Konfiguration und Einbindung der Node.js-API
 ├── RECHERCHE.md               Recherche und Quellenprüfung
+├── DESIGN.md                  Farbpalette, Typografie, Hell-/Dunkelmodus
 ├── src/
 │   ├── main.ts                UI-Logik: Presets, Slider, Start/Stopp, Historie
 │   ├── config.ts              Grenzwerte und Presets (aus der Recherche abgeleitet)
@@ -65,10 +66,13 @@ Browser-UI ──fetch──▶ /api/sessions ──▶ Vite-Plugin (Node.js) �
 │   ├── shared/
 │   │   └── session.ts         Sitzungsmodell und Validierung (Browser und Node)
 │   └── ui/
+│       ├── classes.ts         Tailwind-Klassen für per TS erzeugte Elemente
 │       ├── explainer-dialog.ts  <dialog>-Rendering, Light-Dismiss-Fallback
 │       ├── first-visit.ts     Erstbesuch-Flag (localStorage, fehlertolerant)
+│       ├── level.ts           Pegelbereiche, Anzeige-Glättung, Beschriftung
 │       ├── session-client.ts  fetch-Client für die API
-│       └── styles.css
+│       ├── styles.css         Tailwind-Import, @theme (Farben, Schriften), dark-Variante, Pegelanzeige
+│       └── theme.ts           Farbschema-Umschalter
 ├── server/                    Node.js
 │   ├── api-plugin.ts          Vite-Plugin: GET/POST /api/sessions
 │   └── session-store.ts       JSON-Dateiablage (node:fs)
@@ -83,6 +87,15 @@ Beim ersten Besuch öffnet sich automatisch ein Dialog, danach ist er jederzeit 
 
 - **Inhalte pflegen:** Texte stehen in `src/content/explainer.ts`, Quellen in `src/content/sources.ts`. Preset-Werte und die Lautstärkegrenze werden aus `config.ts` eingesetzt. Tests stellen sicher, dass jede Quelle einen Link hat, zitiert wird und die Preset-Werte stimmen.
 - **Erneut automatisch zeigen** (z. B. nach großen Inhaltsänderungen): die Version in `SEEN_KEY` (`src/ui/first-visit.ts`) erhöhen.
+
+### Gestaltung
+
+Das Design übernimmt das Farbschema der Landingpage *Stottern · Schule · Inklusion*: Blau, Lindgrün und Sand, Überschriften in PT Sans, Fließtext in Open Sans. Details stehen in [DESIGN.md](./DESIGN.md).
+
+- **Tailwind CSS v4** über `@tailwindcss/vite`. Eigene Theme-Werte gibt es nur für Farben (`brand`, `leaf`, `sand`, `ink`, `night`) und Schriften (`font-sans`, `font-heading`) in `src/ui/styles.css`. Alles andere nutzt die Standardklassen.
+- **Dunkelmodus** folgt standardmäßig dem System. Ein Umschalter im Header (Hell · Dunkel · System, nach dem Muster von teilkraft.digital) legt das Schema fest; Details in DESIGN.md, Abschnitt 7.
+- **Icons** stammen aus [Lucide](https://lucide.dev) (ISC-Lizenz) und liegen als Inline-Sprite in `index.html`.
+- **Schriften** werden lokal über `@fontsource` ausgeliefert, nicht über Google Fonts.
 
 ### Designentscheidungen aus der Recherche
 

@@ -1,10 +1,19 @@
+// Schriften lokal statt über Google Fonts (DESIGN.md, Abschnitt 4)
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-600.css';
+import '@fontsource/open-sans/latin-700.css';
+import '@fontsource/pt-sans/latin-400.css';
+import '@fontsource/pt-sans/latin-700.css';
 import { AudioEngine } from './audio/audio-engine.ts';
 import { LIMITS, PRESETS, type Preset } from './config.ts';
 import { compensateDelay, type Compensation } from './core/latency.ts';
 import { EXPLAINER } from './content/explainer.ts';
+import { button, text } from './ui/classes.ts';
 import { setupExplainerDialog } from './ui/explainer-dialog.ts';
 import { safeLocalStorage } from './ui/first-visit.ts';
+import { LEVEL, formatLevel, levelZone, smoothLevel } from './ui/level.ts';
 import { listSessions, saveSession, type StoredSession } from './ui/session-client.ts';
+import { setupThemeSwitch } from './ui/theme.ts';
 
 function $<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -20,7 +29,9 @@ const ui = {
   gainOut: $<HTMLOutputElement>('gain-out'),
   compensate: $<HTMLInputElement>('compensate'),
   toggle: $<HTMLButtonElement>('toggle'),
+  toggleLabel: $<HTMLSpanElement>('toggle-label'),
   level: $<HTMLMeterElement>('level'),
+  levelOut: $<HTMLSpanElement>('level-out'),
   latency: $<HTMLElement>('latency'),
   effective: $<HTMLElement>('effective'),
   message: $<HTMLParagraphElement>('message'),
@@ -29,6 +40,9 @@ const ui = {
 
 ui.delay.max = String(LIMITS.maxDelayMs);
 ui.gain.max = String(LIMITS.maxGain);
+ui.level.min = LEVEL.minDb;
+ui.level.low = LEVEL.lowDb;
+ui.level.high = LEVEL.highDb;
 
 const state = {
   presetId: 'fluency' as Preset['id'] | null,
@@ -36,9 +50,21 @@ const state = {
 };
 
 const engine = new AudioEngine({
-  onLevel: (dbfs) => (ui.level.value = Math.max(-60, dbfs)),
+  onLevel: showLevel,
   onError: (msg) => (ui.message.textContent = `Audiofehler: ${msg}`),
 });
+
+const meter = { db: -Infinity, at: 0 };
+
+/** Pegel anzeigen; `-Infinity` setzt die Anzeige sofort auf „stumm“ zurück. */
+function showLevel(dbfs: number): void {
+  const now = performance.now();
+  meter.db = dbfs === -Infinity ? dbfs : smoothLevel(meter.db, dbfs, (now - meter.at) / 1000);
+  meter.at = now;
+  ui.level.value = Math.max(LEVEL.minDb, meter.db);
+  ui.level.dataset.zone = levelZone(meter.db);
+  ui.levelOut.textContent = formatLevel(meter.db);
+}
 
 const targetMs = () => Number(ui.delay.value);
 const gain = () => Number(ui.gain.value);
@@ -71,7 +97,8 @@ function render(): void {
   } else {
     ui.effective.textContent = '–';
   }
-  ui.toggle.textContent = engine.running ? 'Stopp' : 'Start';
+  ui.toggleLabel.textContent = engine.running ? 'Stopp' : 'Start';
+  ui.toggle.toggleAttribute('data-running', engine.running);
 }
 
 function applyDelay(): void {
@@ -81,10 +108,11 @@ function applyDelay(): void {
 
 function renderPresets(): void {
   const note = document.createElement('p');
-  note.className = 'preset-note';
+  note.className = `mt-3 text-sm ${text.muted}`;
   for (const p of PRESETS) {
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.className = `${button.secondary} ${button.pressed}`;
     btn.dataset.preset = p.id;
     btn.textContent = `${p.label} (${p.delayMs} ms)`;
     btn.addEventListener('click', () => {
@@ -148,6 +176,7 @@ async function stop(): Promise<void> {
   const startedAt = state.startedAt;
   await engine.stop();
   state.startedAt = null;
+  showLevel(-Infinity);
   render();
   if (!startedAt) return;
   try {
@@ -175,6 +204,8 @@ ui.gain.addEventListener('input', () => {
   render();
 });
 ui.compensate.addEventListener('change', applyDelay);
+setupThemeSwitch({ fieldset: $<HTMLFieldSetElement>('theme-switch'), store: safeLocalStorage() });
+
 ui.toggle.addEventListener('click', () => void (engine.running ? stop() : start()));
 
 renderPresets();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compensateDelay, detectImpulseLatencyMs, rmsDbfs } from '../src/core/latency.ts';
+import { RmsAccumulator, compensateDelay, detectImpulseLatencyMs, rmsDbfs } from '../src/core/latency.ts';
 
 describe('compensateDelay', () => {
   it('zieht die Systemlatenz vom Ziel ab', () => {
@@ -28,5 +28,21 @@ describe('rmsDbfs', () => {
   it('liefert 0 dBFS für Vollaussteuerung und -Infinity für leere Blöcke', () => {
     expect(rmsDbfs(new Float32Array(8).fill(1))).toBeCloseTo(0, 6);
     expect(rmsDbfs(new Float32Array(0))).toBe(-Infinity);
+  });
+});
+
+describe('RmsAccumulator', () => {
+  it('misst über alle Blöcke des Intervalls, nicht nur den letzten', () => {
+    const acc = new RmsAccumulator();
+    acc.add(new Float32Array(128).fill(1)); // kurzer Laut
+    acc.add(new Float32Array(128)); // danach Stille
+    expect(acc.take()).toBeCloseTo(rmsDbfs(Float32Array.from([...new Array(128).fill(1), ...new Array(128).fill(0)])), 6);
+  });
+
+  it('setzt nach take() zurück und meldet ohne Samples -Infinity', () => {
+    const acc = new RmsAccumulator();
+    acc.add(new Float32Array(8).fill(0.5));
+    acc.take();
+    expect(acc.take()).toBe(-Infinity);
   });
 });
