@@ -11,6 +11,7 @@ import { EXPLAINER } from './content/explainer.ts';
 import { button, text } from './ui/classes.ts';
 import { setupExplainerDialog } from './ui/explainer-dialog.ts';
 import { safeLocalStorage } from './ui/first-visit.ts';
+import { LEVEL, formatLevel, levelZone, smoothLevel } from './ui/level.ts';
 import { listSessions, saveSession, type StoredSession } from './ui/session-client.ts';
 import { setupThemeSwitch } from './ui/theme.ts';
 
@@ -29,6 +30,7 @@ const ui = {
   compensate: $<HTMLInputElement>('compensate'),
   toggle: $<HTMLButtonElement>('toggle'),
   level: $<HTMLMeterElement>('level'),
+  levelOut: $<HTMLSpanElement>('level-out'),
   latency: $<HTMLElement>('latency'),
   effective: $<HTMLElement>('effective'),
   message: $<HTMLParagraphElement>('message'),
@@ -37,6 +39,9 @@ const ui = {
 
 ui.delay.max = String(LIMITS.maxDelayMs);
 ui.gain.max = String(LIMITS.maxGain);
+ui.level.min = LEVEL.minDb;
+ui.level.low = LEVEL.lowDb;
+ui.level.high = LEVEL.highDb;
 
 const state = {
   presetId: 'fluency' as Preset['id'] | null,
@@ -44,9 +49,21 @@ const state = {
 };
 
 const engine = new AudioEngine({
-  onLevel: (dbfs) => (ui.level.value = Math.max(-60, dbfs)),
+  onLevel: showLevel,
   onError: (msg) => (ui.message.textContent = `Audiofehler: ${msg}`),
 });
+
+const meter = { db: -Infinity, at: 0 };
+
+/** Pegel anzeigen; `-Infinity` setzt die Anzeige sofort auf „stumm“ zurück. */
+function showLevel(dbfs: number): void {
+  const now = performance.now();
+  meter.db = dbfs === -Infinity ? dbfs : smoothLevel(meter.db, dbfs, (now - meter.at) / 1000);
+  meter.at = now;
+  ui.level.value = Math.max(LEVEL.minDb, meter.db);
+  ui.level.dataset.zone = levelZone(meter.db);
+  ui.levelOut.textContent = formatLevel(meter.db);
+}
 
 const targetMs = () => Number(ui.delay.value);
 const gain = () => Number(ui.gain.value);
@@ -157,6 +174,7 @@ async function stop(): Promise<void> {
   const startedAt = state.startedAt;
   await engine.stop();
   state.startedAt = null;
+  showLevel(-Infinity);
   render();
   if (!startedAt) return;
   try {

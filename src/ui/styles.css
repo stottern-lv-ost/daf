@@ -93,3 +93,61 @@
   }
 
 }
+
+/*
+ * Pegelanzeige: natives <meter>, gestaltet als LED-Leiste in einer dunklen Rinne.
+ * Die Füllfarbe richtet sich nach data-zone (src/ui/level.ts). Für die
+ * Hersteller-Pseudoelemente gibt es keine Tailwind-Klassen, daher hier als Komponente.
+ */
+@layer components {
+  .level-meter {
+    --meter-tick: color-mix(in srgb, var(--color-ink-50) 45%, transparent);
+    /* Markierungen bei −30 dB (50 %) und −6 dB (90 %) */
+    --meter-track:
+      linear-gradient(to right, transparent calc(50% - 1px), var(--meter-tick) 0 calc(50% + 1px), transparent 0),
+      linear-gradient(to right, transparent calc(90% - 1px), var(--meter-tick) 0 calc(90% + 1px), transparent 0),
+      var(--color-brand-900);
+    --meter-fill: var(--color-brand-300);
+    --meter-segments: repeating-linear-gradient(to right, #000 0 0.375rem, transparent 0.375rem 0.5rem);
+
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 1.25rem;
+    padding: 0.1875rem;
+    border-radius: var(--radius-sm);
+    background: var(--meter-track);
+    box-shadow: inset 0 0 0 1px var(--color-brand-950);
+
+    &[data-zone='good'] {
+      --meter-fill: var(--color-leaf-400);
+    }
+    &[data-zone='loud'] {
+      --meter-fill: var(--color-red-400);
+    }
+
+    @variant dark {
+      --meter-track:
+        linear-gradient(to right, transparent calc(50% - 1px), var(--meter-tick) 0 calc(50% + 1px), transparent 0),
+        linear-gradient(to right, transparent calc(90% - 1px), var(--meter-tick) 0 calc(90% + 1px), transparent 0),
+        var(--color-night-950);
+      box-shadow: inset 0 0 0 1px var(--color-night-700);
+    }
+
+    &::-webkit-meter-bar {
+      block-size: 100%;
+      border: 0;
+      background: transparent;
+    }
+    &::-webkit-meter-optimum-value,
+    &::-webkit-meter-suboptimum-value,
+    &::-webkit-meter-even-less-good-value {
+      background: var(--meter-fill);
+      mask: var(--meter-segments);
+    }
+    &::-moz-meter-bar {
+      background: var(--meter-fill);
+      mask: var(--meter-segments);
+    }
+  }
+}
