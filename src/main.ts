@@ -29,6 +29,7 @@ const ui = {
   gainOut: $<HTMLOutputElement>('gain-out'),
   compensate: $<HTMLInputElement>('compensate'),
   toggle: $<HTMLButtonElement>('toggle'),
+  toggleLabel: $<HTMLSpanElement>('toggle-label'),
   level: $<HTMLMeterElement>('level'),
   levelOut: $<HTMLSpanElement>('level-out'),
   latency: $<HTMLElement>('latency'),
@@ -96,7 +97,8 @@ function render(): void {
   } else {
     ui.effective.textContent = '–';
   }
-  ui.toggle.textContent = engine.running ? 'Stopp' : 'Start';
+  ui.toggleLabel.textContent = engine.running ? 'Stopp' : 'Start';
+  ui.toggle.toggleAttribute('data-running', engine.running);
 }
 
 function applyDelay(): void {
