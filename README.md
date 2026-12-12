@@ -69,8 +69,10 @@ Browser-UI ──fetch──▶ /api/sessions ──▶ Vite-Plugin (Node.js) �
 │       ├── classes.ts         Tailwind-Klassen für per TS erzeugte Elemente
 │       ├── explainer-dialog.ts  <dialog>-Rendering, Light-Dismiss-Fallback
 │       ├── first-visit.ts     Erstbesuch-Flag (localStorage, fehlertolerant)
+│       ├── level.ts           Pegelbereiche, Anzeige-Glättung, Beschriftung
 │       ├── session-client.ts  fetch-Client für die API
-│       └── styles.css         Tailwind-Import und @theme (nur Farben und Schriften)
+│       ├── styles.css         Tailwind-Import, @theme (Farben, Schriften), dark-Variante, Pegelanzeige
+│       └── theme.ts           Farbschema-Umschalter
 ├── server/                    Node.js
 │   ├── api-plugin.ts          Vite-Plugin: GET/POST /api/sessions
 │   └── session-store.ts       JSON-Dateiablage (node:fs)
@@ -91,7 +93,8 @@ Beim ersten Besuch öffnet sich automatisch ein Dialog, danach ist er jederzeit 
 Das Design übernimmt das Farbschema der Landingpage *Stottern · Schule · Inklusion*: Blau, Lindgrün und Sand, Überschriften in PT Sans, Fließtext in Open Sans. Details stehen in [DESIGN.md](./DESIGN.md).
 
 - **Tailwind CSS v4** über `@tailwindcss/vite`. Eigene Theme-Werte gibt es nur für Farben (`brand`, `leaf`, `sand`, `ink`, `night`) und Schriften (`font-sans`, `font-heading`) in `src/ui/styles.css`. Alles andere nutzt die Standardklassen.
-- **Dunkelmodus** folgt dem System (`prefers-color-scheme`) über `dark:`-Varianten. Einen eigenen Umschalter gibt es nicht.
+- **Dunkelmodus** folgt standardmäßig dem System. Ein Umschalter im Header (Hell · Dunkel · System, nach dem Muster von teilkraft.digital) legt das Schema fest; Details in DESIGN.md, Abschnitt 7.
+- **Icons** stammen aus [Lucide](https://lucide.dev) (ISC-Lizenz) und liegen als Inline-Sprite in `index.html`.
 - **Schriften** werden lokal über `@fontsource` ausgeliefert, nicht über Google Fonts.
 
 ### Designentscheidungen aus der Recherche

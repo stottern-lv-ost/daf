@@ -19,4 +19,5 @@ Offene Punkte, die bewusst noch nicht umgesetzt sind. Erledigtes wird gestrichen
 
 ## Design
 
-- [ ] **Pegelanzeige** (`<meter>`) an die Palette anpassen, sie ist noch die ungestylte Browser-Variante.
+- [ ] **„System“ im Farbschema-Umschalter** zeigt nicht an, welches Schema das System gerade nutzt (z. B. „System (aktuell hell)“). Die Web-Guidance empfiehlt das.
+- [ ] **Latenzanzeige** bricht in der großen Kennzahl um („15.3 ms (ohne Hardware-Eingang)“). Den Zusatz kleiner setzen, deutsches Dezimalkomma verwenden.
