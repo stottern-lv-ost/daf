@@ -5,13 +5,14 @@
  * Wird über `?worker&url` von Vite inklusive Imports gebündelt.
  */
 import { DelayLine } from '../core/delay-line.ts';
-import { rmsDbfs } from '../core/latency.ts';
+import { RmsAccumulator } from '../core/latency.ts';
 import { PROCESSOR_NAME, type DafProcessorOptions, type FromWorklet, type ToWorklet } from './messages.ts';
 
 const LEVEL_INTERVAL_S = 0.05; // Pegel ca. 20× pro Sekunde melden
 
 class DafProcessor extends AudioWorkletProcessor {
   readonly #line: DelayLine;
+  readonly #level = new RmsAccumulator();
   #lastLevelAt = 0;
 
   constructor(options: AudioWorkletNodeOptions) {
@@ -41,9 +42,10 @@ class DafProcessor extends AudioWorkletProcessor {
     // Ohne Eingang (z. B. Mikro kurz weg) Stille einspeisen, damit die Leitung weiterläuft.
     this.#line.process(input ?? new Float32Array(output.length), output);
 
-    if (input && currentTime - this.#lastLevelAt >= LEVEL_INTERVAL_S) {
+    if (input) this.#level.add(input);
+    if (currentTime - this.#lastLevelAt >= LEVEL_INTERVAL_S) {
       this.#lastLevelAt = currentTime;
-      this.#post({ type: 'level', dbfs: rmsDbfs(input) });
+      this.#post({ type: 'level', dbfs: this.#level.take() });
     }
     return true; // Prozessor aktiv halten
   }
